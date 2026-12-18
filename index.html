@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Portal — Patient: Daniel Kim</title>
+<style>
+  :root {
+    --ua-red: #AB0520;
+    --ua-blue: #0C234B;
+    --azurite: #1E5288;
+    --oasis: #378DBD;
+    --sky: #81D3EB;
+    --bloom: #EF4056;
+    --leaf: #4E8A3E;
+    --cool-gray: #E2E9EB;
+    --warm-gray: #F4EDE5;
+    --text: #1d2330;
+    --muted: #5a6472;
+    --border: #cfd8dc;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Proxima Nova", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: #f6f8f9;
+    line-height: 1.45;
+  }
+  button { font: inherit; cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+
+  /* Header */
+  header.site {
+    background: var(--ua-blue);
+    color: #fff;
+    border-bottom: 5px solid var(--ua-red);
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 6px; background: var(--ua-red);
+    display: grid; place-items: center; font-weight: 800; font-size: 20px; letter-spacing: -1px;
+  }
+  .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+  .brand p { margin: 0; font-size: .85rem; color: var(--sky); }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .student-chip { font-size: .9rem; color: #fff; opacity: .9; margin-right: 6px; }
+
+  .btn {
+    white-space: nowrap;
+    border: 2px solid transparent; border-radius: 6px; padding: 8px 16px; font-weight: 600;
+    transition: background .15s, border-color .15s;
+  }
+  .btn-red { background: var(--ua-red); color: #fff; }
+  .btn-red:hover:not(:disabled) { background: #8a0419; }
+  .btn-blue { background: var(--ua-blue); color: #fff; }
+  .btn-blue:hover:not(:disabled) { background: var(--azurite); }
+  .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+  .btn-outline-light:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .btn-outline { background: #fff; color: var(--ua-blue); border-color: var(--ua-blue); }
+  .btn-outline:hover:not(:disabled) { background: var(--cool-gray); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+  /* Patient banner */
+  .patient {
+    background: #fff; border: 1px solid var(--border); border-left: 6px solid var(--ua-red);
+    border-radius: var(--radius); padding: 12px 18px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center;
+  }
+  .patient .field { font-size: .9rem; }
+  .patient .label { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; display: block; }
+  .patient .value { font-weight: 700; color: var(--ua-blue); }
+  .patient .cc { flex-basis: 100%; border-top: 1px solid var(--cool-gray); padding-top: 8px; }
+  .patient .cc-text { color: var(--text); font-size: .95rem; }
+
+  .layout { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .panel-head {
+    background: var(--ua-blue); color: #fff; padding: 10px 16px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-head small { font-weight: 400; color: var(--sky); }
+  .panel-body { padding: 14px 16px; }
+
+  /* Test catalog */
+  .search {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; font: inherit;
+  }
+  .search:focus, textarea:focus, input:focus { outline: 3px solid var(--sky); outline-offset: 0; border-color: var(--azurite); }
+  .catalog { max-height: 330px; overflow-y: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 6px; }
+  .cat-title {
+    position: sticky; top: 0; background: var(--cool-gray); color: var(--ua-blue);
+    font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 5px 10px;
+  }
+  .test-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%;
+    text-align: left; background: #fff; border: 0; border-bottom: 1px solid #eef2f3; padding: 7px 10px; font-size: .92rem;
+  }
+  .test-item:hover:not(:disabled) { background: #f0f6fa; }
+  .test-item.selected { background: var(--ua-blue); color: #fff; }
+  .test-item:disabled { opacity: 1; color: var(--muted); background: #fafafa; }
+  .test-item .tag { font-size: .72rem; padding: 1px 7px; border-radius: 10px; background: var(--cool-gray); color: var(--ua-blue); white-space: nowrap; }
+  .test-item.selected .tag { background: rgba(255,255,255,.2); color: #fff; }
+  .no-match { padding: 12px; color: var(--muted); font-style: italic; }
+
+  /* Order form */
+  .order-form { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .selected-test { font-size: .95rem; margin-bottom: 8px; }
+  .selected-test strong { color: var(--ua-red); }
+  label.lbl { font-weight: 700; font-size: .9rem; color: var(--ua-blue); display: block; margin-bottom: 4px; }
+  .hint { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
+  .just-field { margin-bottom: 12px; }
+  .just-field .wc { margin-top: 4px; text-align: right; }
+  .step {
+    display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ua-red); color: #fff; font-size: .75rem; margin-right: 6px; vertical-align: 1px;
+  }
+  .just-label { font-weight: 700; color: var(--ua-blue); display: block; margin-top: 6px; }
+  .just-label:first-of-type { margin-top: 0; }
+  .note { font-size: .82rem; color: var(--muted); font-style: italic; margin: 6px 0 0; }
+  textarea {
+    width: 100%; min-height: 90px; resize: vertical; padding: 9px 11px; font: inherit; font-size: .92rem;
+    border: 1px solid var(--border); border-radius: 6px;
+  }
+  .wc-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
+  .wc { font-size: .85rem; font-weight: 600; color: var(--ua-red); }
+  .wc.ok { color: var(--leaf); }
+  .lock-msg { font-size: .85rem; color: var(--azurite); background: #eaf4fa; border-radius: 6px; padding: 8px 10px; margin-top: 10px; display: none; }
+
+  /* Results */
+  .empty { color: var(--muted); text-align: center; padding: 40px 10px; }
+  .order-card { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .order-card-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 9px 14px; background: var(--warm-gray); border-bottom: 1px solid var(--border);
+  }
+  .order-card-head .t { font-weight: 700; color: var(--ua-blue); }
+  .order-card-head .n { color: var(--ua-red); font-weight: 800; margin-right: 6px; }
+  .order-card-head .time { font-size: .8rem; color: var(--muted); }
+  .order-card-body { padding: 10px 14px; }
+  details.just { font-size: .85rem; margin-bottom: 8px; }
+  details.just summary { cursor: pointer; color: var(--azurite); font-weight: 600; }
+  details.just p { margin: 6px 0 0; padding: 8px 10px; background: #f7f9fa; border-left: 3px solid var(--oasis); white-space: pre-wrap; }
+
+  table.res { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.res th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 2px solid var(--cool-gray); padding: 5px 6px; }
+  table.res td { padding: 7px 6px; border-bottom: 1px solid #eef2f3; vertical-align: top; }
+  table.res td.val { font-weight: 700; }
+  .flag { display: inline-block; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; letter-spacing: .04em; white-space: nowrap; }
+  .flag-H { background: var(--ua-red); color: #fff; }
+  .flag-L { background: var(--azurite); color: #fff; }
+  .flag-N { background: #e3f1df; color: var(--leaf); }
+  .flag-A { background: #fde7ea; color: var(--ua-red); border: 1px solid var(--bloom); }
+  .narrative { white-space: pre-wrap; }
+
+  .pending { display: flex; align-items: center; gap: 10px; color: var(--azurite); font-weight: 600; padding: 6px 0; }
+  .spinner { width: 18px; height: 18px; border: 3px solid var(--cool-gray); border-top-color: var(--ua-red); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .not-ordered { color: #6b4b00; background: #fff6dc; border: 1px solid #f0d58a; border-radius: 6px; padding: 8px 12px; font-size: .9rem; }
+
+  /* Modals */
+  .overlay { position: fixed; inset: 0; background: rgba(12,35,75,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .modal { background: #fff; border-radius: 10px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .modal-head { background: var(--ua-blue); color: #fff; padding: 14px 18px; font-weight: 700; font-size: 1.1rem; border-bottom: 4px solid var(--ua-red); }
+  .modal-body { padding: 18px; }
+  .modal-body p { margin-top: 0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 0 18px 18px; }
+  .stack { display: grid; gap: 8px; }
+  .name-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 1rem; }
+  .small { font-size: .8rem; color: var(--muted); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ua-blue); color: #fff; padding: 10px 18px; border-radius: 6px; display: none; z-index: 60; border-left: 5px solid var(--ua-red); }
+
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 20px 30px; font-size: .78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Lab</div>
+      <div>
+        <h1>Clinical Laboratory Portal</h1>
+        <p>Endocrine Physiology · Case Study</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="student-chip" id="studentChip"></span>
+      <button class="btn btn-red" id="btnCaseLog">Case Log</button>
+      <button class="btn btn-outline-light" id="btnReset">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="patient" aria-label="Patient information">
+    <div class="field"><span class="label">Patient</span><span class="value">Daniel Kim</span></div>
+    <div class="field"><span class="label">Ordering physician</span><span class="value">Dr. Frances</span></div>
+    <div class="field"><span class="label">Orders placed</span><span class="value" id="orderCount">0</span></div>
+    <div class="field"><span class="label">Session started</span><span class="value" id="startedAt">—</span></div>
+    <div class="field cc"><span class="label">Chief complaint</span><span class="cc-text">Daniel is a 21-year-old college student who has been feeling unusually tired and has noticed that his performance during workouts has declined over the past several months.</span></div>
+  </section>
+
+  <div class="layout">
+    <!-- Ordering panel -->
+    <section class="panel" aria-label="Order a test">
+      <div class="panel-head">Order a Test <small id="catalogCount"></small></div>
+      <div class="panel-body">
+        <input type="search" class="search" id="search" placeholder="Search tests (e.g., cortisol, TSH, MRI)…" aria-label="Search tests">
+        <div class="catalog" id="catalog" role="listbox" aria-label="Available tests"></div>
+
+        <div class="order-form">
+          <div class="selected-test" id="selectedTest">Select a test from the list above.</div>
+          <div class="just-field">
+            <label class="lbl" for="justWhy"><span class="step">1</span>Why are you ordering this test?</label>
+            <p class="hint">What findings, symptoms, or diagnoses on your differential lead you to this test? Minimum 10 words.</p>
+            <textarea id="justWhy" placeholder="I am ordering this test because…" disabled></textarea>
+            <div class="wc" id="wcWhy">0 / 10 words</div>
+          </div>
+          <div class="just-field">
+            <label class="lbl" for="justPlan"><span class="step">2</span>What will you do with the result?</label>
+            <p class="hint">How will the test result change your differential diagnosis or your initial treatment plan? Minimum 10 words.</p>
+            <textarea id="justPlan" placeholder="If the result is high/low, I will… If it is normal, I will…" disabled></textarea>
+            <div class="wc" id="wcPlan">0 / 10 words</div>
+          </div>
+          <div class="wc-row">
+            <span class="small" id="orderHint">Both sections must be complete to submit.</span>
+            <button class="btn btn-blue" id="btnOrder" disabled>Submit Order</button>
+          </div>
+          <div class="lock-msg" id="lockMsg">A result is pending. You can order your next test once it returns.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results panel -->
+    <section class="panel" aria-label="Results">
+      <div class="panel-head">Results <small>Most recent first</small></div>
+      <div class="panel-body" id="results" aria-live="polite">
+        <div class="empty">No tests ordered yet. Choose a test, justify it, and submit your order.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Your progress is saved automatically in this browser only. Use <strong>Case Log</strong> to download your session for submission.
+  For educational use only — fictional patient.
+</footer>
+
+<!-- Name modal -->
+<div class="overlay" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+  <div class="modal">
+    <div class="modal-head" id="nameTitle">Welcome to the Lab Portal</div>
+    <div class="modal-body">
+      <p>You will order diagnostic tests for your case study patient, <strong>Daniel Kim</strong>, one at a time.</p>
+      <p>Each order requires a two-part justification before the result is released: <em>why you are ordering the test</em>, and <em>what you will do with the result</em> (at least 10 words each).</p>
+      <p>Some tests will return results. Others will show that the test was <strong>not ordered by Dr. Frances</strong> — that is information too.</p>
+      <p><strong>When you finish your session,</strong> click the <strong>Case Log</strong> button at the top of the page and download your log (.txt or .csv) to submit for your assignment.</p>
+      <label class="lbl" for="nameInput">Enter your full name to begin</label>
+      <p class="small" style="margin:0 0 6px">You must enter your <strong>first and last name</strong> to enter the portal. It appears on the Case Log you submit.</p>
+      <input type="text" class="name-input" id="nameInput" autocomplete="name" placeholder="First and last name">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-red" id="btnStart" disabled>Begin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Case log modal -->
+<div class="overlay" id="logModal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+  <div class="modal">
+    <div class="modal-head" id="logTitle">Download Case Log</div>
+    <div class="modal-body">
+      <p id="logSummary"></p>
+      <div class="stack">
+        <button class="btn btn-blue" id="dlTxt">Download plain text (.txt)</button>
+        <button class="btn btn-blue" id="dlCsv">Download spreadsheet (.csv)</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-close="logModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset modal -->
+<div class="overlay" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="modal">
+    <div class="modal-head" id="resetTitle">Start Over?</div>
+    <div class="modal-body">
+      <p>This permanently erases your name, all orders, justifications, and results from this browser.</p>
+      <p><strong>Download your Case Log first</strong> if you want to keep a copy.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" data-close="resetModal">Cancel</button>
+      <button class="btn btn-red" id="btnConfirmReset">Erase and start over</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     INSTRUCTOR CONFIGURATION
+     ---------------------------------------------------------------------
+     RESULTS: tests ordered by Dr. Frances. Any catalog test whose id is
+     NOT listed here returns "Not ordered by Dr. Frances."
+     flag: "H" = high, "L" = low, "N" = within normal range,
+           "A" = abnormal (qualitative / narrative results)
+     ===================================================================== */
+  const PATIENT = "Daniel Kim";
+  const PHYSICIAN = "Dr. Frances";
+  const MIN_WORDS = 10;
+  const DELAY_MIN_MS = 3000, DELAY_MAX_MS = 5000;
+
+  const RESULTS = {
+    tsh:      [{ label: "TSH", value: "<0.01", unit: "mIU/L", ref: "0.4 – 4.0 mIU/L", flag: "L" }],
+    ft4:      [{ label: "Free T4", value: "3.2", unit: "ng/dL", ref: "0.8 – 1.8 ng/dL", flag: "H" }],
+    tt3:      [{ label: "Total T3", value: "286", unit: "ng/dL", ref: "80 – 200 ng/dL", flag: "H" }],
+    trab:     [{ label: "TSH receptor antibody (TRAb)", value: "Positive", unit: "", ref: "Negative", flag: "A" }],
+    tsi:      [{ label: "Thyroid-stimulating immunoglobulin (TSI)", value: "Positive", unit: "", ref: "Negative", flag: "A" }],
+    tpo:      [{ label: "Anti-TPO antibody", value: "Positive", unit: "", ref: "Negative", flag: "A" }],
+    hgb:      [{ label: "Hemoglobin", value: "14.8", unit: "g/dL", ref: "13.5 – 17.5 g/dL (adult male)", flag: "N" }],
+    wbc:      [{ label: "WBC", value: "7.2", unit: "×10³/µL", ref: "4.5 – 11.0 ×10³/µL", flag: "N" }],
+    na:       [{ label: "Sodium", value: "140", unit: "mEq/L", ref: "135 – 145 mEq/L", flag: "N" }],
+    k:        [{ label: "Potassium", value: "4.1", unit: "mEq/L", ref: "3.5 – 5.0 mEq/L", flag: "N" }],
+    ca:       [{ label: "Calcium (total)", value: "9.6", unit: "mg/dL", ref: "8.5 – 10.5 mg/dL", flag: "N" }],
+    astalt:   [{ label: "AST", value: "26", unit: "U/L", ref: "10 – 40 U/L", flag: "N" },
+               { label: "ALT", value: "31", unit: "U/L", ref: "7 – 56 U/L", flag: "N" }],
+    glu:      [{ label: "Fasting glucose", value: "91", unit: "mg/dL", ref: "70 – 99 mg/dL", flag: "N" }],
+    ecg:      [{ label: "12-lead ECG", narrative: true,
+                 value: "Sinus tachycardia, HR 106 bpm. No atrial fibrillation.",
+                 unit: "", ref: "Normal sinus rhythm, HR 60 – 100 bpm", flag: "A" }],
+    thyus:    [{ label: "Thyroid ultrasound", narrative: true,
+                 value: "Diffuse enlargement of the thyroid gland with heterogeneous but generally homogeneous increased vascularity. No dominant thyroid nodule.",
+                 unit: "", ref: "Normal-sized gland, homogeneous echotexture, normal vascularity, no nodules", flag: "A" }]
+  };
+
+  /* PANELS: ordering a panel reports only the components Dr. Frances
+     ordered (listed by RESULTS id). A panel with none of its components
+     in RESULTS returns "Not ordered by Dr. Frances."                      */
+  const PANELS = {
+    cbc:  ["hgb", "wbc"],
+    bmp:  ["na", "k", "ca", "glu"],
+    cmp:  ["na", "k", "ca", "glu", "astalt"],
+    lytes:["na", "k"],
+    hfp:  ["astalt"]
+  };
+  const PANEL_NOTE = "Only the components ordered by Dr. Frances are reported. Other components of this panel were not ordered.";
+
+  /* Section order shown to students. Tests are listed alphabetically
+     within each section, so no condition is placed at the top.          */
+  const CATEGORIES = [
+    "Common Panels",
+    "Endocrine",
+    "Cardiac",
+    "Hematology and Coagulation",
+    "Inflammatory and Autoimmune",
+    "Metabolic and Nutritional",
+    "Toxicology and Screening",
+    "Imaging"
+  ];
+
+  /* Test catalog: [id, name, section] — order within a section doesn't matter */
+  const CATALOG = [
+    // Common Panels
+    ["bmp", "Basic metabolic panel (BMP)", "Common Panels"],
+    ["cmp", "Comprehensive metabolic panel (CMP)", "Common Panels"],
+    ["cbc", "Complete blood count (CBC) with differential", "Common Panels"],
+    ["lytes", "Electrolyte panel (Na, K, Cl, CO₂)", "Common Panels"],
+    ["hfp", "Hepatic function panel", "Common Panels"],
+    ["lipid", "Lipid panel", "Common Panels"],
+    ["ua", "Urinalysis with microscopy", "Common Panels"],
+    // Endocrine
+    ["acth", "ACTH (corticotropin), plasma", "Endocrine"],
+    ["acthstim", "ACTH stimulation test (cosyntropin)", "Endocrine"],
+    ["copeptin", "ADH (vasopressin) / copeptin", "Endocrine"],
+    ["aldo", "Aldosterone, plasma", "Endocrine"],
+    ["cpep", "C-peptide", "Endocrine"],
+    ["calcitonin", "Calcitonin", "Endocrine"],
+    ["ufc", "Cortisol, 24-hour urine free", "Endocrine"],
+    ["salcort", "Cortisol, late-night salivary", "Endocrine"],
+    ["amcort", "Cortisol, morning (8 AM) serum", "Endocrine"],
+    ["dheas", "DHEA-S", "Endocrine"],
+    ["dst", "Dexamethasone suppression test (1 mg overnight)", "Endocrine"],
+    ["e2", "Estradiol", "Endocrine"],
+    ["fsh", "Follicle-stimulating hormone (FSH)", "Endocrine"],
+    ["gh", "Growth hormone (GH)", "Endocrine"],
+    ["hcg", "hCG, quantitative serum", "Endocrine"],
+    ["igf1", "IGF-1", "Endocrine"],
+    ["insulin", "Insulin, fasting", "Endocrine"],
+    ["lh", "Luteinizing hormone (LH)", "Endocrine"],
+    ["metan", "Metanephrines, plasma free", "Endocrine"],
+    ["ucat", "Metanephrines and catecholamines, 24-hour urine", "Endocrine"],
+    ["pth", "Parathyroid hormone (PTH), intact", "Endocrine"],
+    ["prl", "Prolactin", "Endocrine"],
+    ["renin", "Renin activity, plasma", "Endocrine"],
+    ["ft3", "T3, free", "Endocrine"],
+    ["rt3", "T3, reverse", "Endocrine"],
+    ["tt3", "T3, total", "Endocrine"],
+    ["ft4", "T4, free", "Endocrine"],
+    ["tt4", "T4, total", "Endocrine"],
+    ["testo", "Testosterone, total", "Endocrine"],
+    ["tg", "Thyroglobulin", "Endocrine"],
+    ["tsh", "TSH (thyroid-stimulating hormone)", "Endocrine"],
+    // Cardiac
+    ["ecg", "12-lead ECG", "Cardiac"],
+    ["bnp", "BNP (B-type natriuretic peptide)", "Cardiac"],
+    ["ck", "Creatine kinase (CK)", "Cardiac"],
+    ["echo", "Echocardiogram", "Cardiac"],
+    ["stress", "Exercise stress test", "Cardiac"],
+    ["holter", "Holter monitor, 24-hour", "Cardiac"],
+    ["trop", "Troponin I, high-sensitivity", "Cardiac"],
+    // Hematology and Coagulation
+    ["ddimer", "D-dimer", "Hematology and Coagulation"],
+    ["hct", "Hematocrit", "Hematology and Coagulation"],
+    ["hgb", "Hemoglobin", "Hematology and Coagulation"],
+    ["smear", "Peripheral blood smear", "Hematology and Coagulation"],
+    ["plt", "Platelet count", "Hematology and Coagulation"],
+    ["ptinr", "Prothrombin time (PT/INR)", "Hematology and Coagulation"],
+    ["ptt", "Partial thromboplastin time (PTT)", "Hematology and Coagulation"],
+    ["retic", "Reticulocyte count", "Hematology and Coagulation"],
+    ["wbc", "White blood cell count (WBC)", "Hematology and Coagulation"],
+    // Inflammatory and Autoimmune
+    ["21oh", "21-hydroxylase antibodies", "Inflammatory and Autoimmune"],
+    ["achr", "Acetylcholine receptor antibodies", "Inflammatory and Autoimmune"],
+    ["ana", "Antinuclear antibody (ANA)", "Inflammatory and Autoimmune"],
+    ["crp", "C-reactive protein (CRP)", "Inflammatory and Autoimmune"],
+    ["esr", "Erythrocyte sedimentation rate (ESR)", "Inflammatory and Autoimmune"],
+    ["gad", "GAD65 antibodies", "Inflammatory and Autoimmune"],
+    ["rf", "Rheumatoid factor (RF)", "Inflammatory and Autoimmune"],
+    ["tgab", "Thyroglobulin antibody", "Inflammatory and Autoimmune"],
+    ["tpo", "Thyroid peroxidase (TPO) antibody", "Inflammatory and Autoimmune"],
+    ["tsi", "Thyroid-stimulating immunoglobulin (TSI)", "Inflammatory and Autoimmune"],
+    ["ttg", "Tissue transglutaminase IgA (tTG-IgA)", "Inflammatory and Autoimmune"],
+    ["trab", "TSH receptor antibody (TRAb)", "Inflammatory and Autoimmune"],
+    // Metabolic and Nutritional
+    ["alb", "Albumin", "Metabolic and Nutritional"],
+    ["alp", "Alkaline phosphatase (ALP)", "Metabolic and Nutritional"],
+    ["astalt", "AST / ALT (liver transaminases)", "Metabolic and Nutritional"],
+    ["ketones", "Beta-hydroxybutyrate (serum ketones)", "Metabolic and Nutritional"],
+    ["hco3", "Bicarbonate (CO₂)", "Metabolic and Nutritional"],
+    ["bili", "Bilirubin, total", "Metabolic and Nutritional"],
+    ["bun", "Blood urea nitrogen (BUN)", "Metabolic and Nutritional"],
+    ["ica", "Calcium, ionized", "Metabolic and Nutritional"],
+    ["ca", "Calcium, total serum", "Metabolic and Nutritional"],
+    ["cl", "Chloride", "Metabolic and Nutritional"],
+    ["creat", "Creatinine", "Metabolic and Nutritional"],
+    ["folate", "Folate", "Metabolic and Nutritional"],
+    ["glu", "Glucose, fasting plasma", "Metabolic and Nutritional"],
+    ["a1c", "Hemoglobin A1c", "Metabolic and Nutritional"],
+    ["iron", "Iron studies (iron, TIBC, ferritin)", "Metabolic and Nutritional"],
+    ["mg", "Magnesium", "Metabolic and Nutritional"],
+    ["ogtt", "Oral glucose tolerance test (75 g)", "Metabolic and Nutritional"],
+    ["sosm", "Osmolality, serum", "Metabolic and Nutritional"],
+    ["uosm", "Osmolality, urine", "Metabolic and Nutritional"],
+    ["phos", "Phosphorus", "Metabolic and Nutritional"],
+    ["k", "Potassium", "Metabolic and Nutritional"],
+    ["na", "Sodium", "Metabolic and Nutritional"],
+    ["uric", "Uric acid", "Metabolic and Nutritional"],
+    ["b12", "Vitamin B12", "Metabolic and Nutritional"],
+    ["calcitriol", "Vitamin D, 1,25-dihydroxy", "Metabolic and Nutritional"],
+    ["vitd", "Vitamin D, 25-hydroxy", "Metabolic and Nutritional"],
+    // Toxicology and Screening
+    ["apap", "Acetaminophen level", "Toxicology and Screening"],
+    ["etoh", "Alcohol (ethanol), blood", "Toxicology and Screening"],
+    ["hep", "Hepatitis panel, acute", "Toxicology and Screening"],
+    ["hiv", "HIV-1/2 antigen/antibody screen", "Toxicology and Screening"],
+    ["tb", "Interferon-gamma release assay (TB screen)", "Toxicology and Screening"],
+    ["asa", "Salicylate level", "Toxicology and Screening"],
+    ["uds", "Urine drug screen", "Toxicology and Screening"],
+    ["uiodine", "Urine iodine", "Toxicology and Screening"],
+    // Imaging
+    ["abdus", "Abdominal ultrasound", "Imaging"],
+    ["adrct", "CT adrenal (adrenal protocol)", "Imaging"],
+    ["headct", "CT head without contrast", "Imaging"],
+    ["cxr", "Chest X-ray", "Imaging"],
+    ["dexa", "DEXA bone density scan", "Imaging"],
+    ["orbitmri", "MRI orbits", "Imaging"],
+    ["pitmri", "MRI pituitary with contrast", "Imaging"],
+    ["raiu", "Radioactive iodine uptake (RAIU) and scan", "Imaging"],
+    ["thyus", "Thyroid ultrasound", "Imaging"],
+    ["fna", "Ultrasound-guided fine-needle aspiration (FNA)", "Imaging"]
+  ].sort((a, b) =>
+    (CATEGORIES.indexOf(a[2]) - CATEGORIES.indexOf(b[2])) ||
+    a[1].localeCompare(b[1], undefined, { numeric: true, sensitivity: "base" }));
+
+  /* ===================================================================== */
+
+  const STORAGE_KEY = "labPortal.danielKim.v2";
+  const FLAG_TEXT = { H: "HIGH", L: "LOW", N: "NORMAL", A: "ABNORMAL" };
+  const byId = Object.fromEntries(CATALOG.map(([id, name, cat]) => [id, { id, name, cat }]));
+  const $ = (id) => document.getElementById(id);
+
+  let state = load() || freshState();
+  let selectedId = null;
+  const timers = {};
+
+  function freshState() {
+    return { studentName: "", startedAt: null, orders: [] };
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { return null; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { toast("Warning: this browser is not saving progress. Download your Case Log before leaving."); }
+  }
+
+  function countWords(text) {
+    return text.trim().split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+  }
+  function fmtTime(iso) {
+    if (!iso) return "—";
+    return new Date(iso).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+  }
+  function el(tag, attrs, children) {
+    const n = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach((c) => c && n.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+    return n;
+  }
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.style.display = "block";
+    clearTimeout(toast._t); toast._t = setTimeout(() => (t.style.display = "none"), 3500);
+  }
+  function hasPending() { return state.orders.some((o) => o.status === "pending"); }
+  function orderedIds() { return new Set(state.orders.map((o) => o.testId)); }
+
+  /* ---------- Catalog ---------- */
+  function renderCatalog() {
+    const q = $("search").value.trim().toLowerCase();
+    const done = orderedIds();
+    const cont = $("catalog");
+    cont.innerHTML = "";
+    let lastCat = null, shown = 0;
+    CATALOG.forEach(([id, name, cat]) => {
+      if (q && !name.toLowerCase().includes(q) && !cat.toLowerCase().includes(q)) return;
+      if (cat !== lastCat) { cont.appendChild(el("div", { class: "cat-title", text: cat })); lastCat = cat; }
+      const isDone = done.has(id);
+      const b = el("button", { class: "test-item" + (selectedId === id ? " selected" : ""), type: "button", role: "option", "aria-selected": String(selectedId === id) },
+        [el("span", { text: name }), isDone ? el("span", { class: "tag", text: "Ordered" }) : null]);
+      if (isDone) b.disabled = true;
+      b.addEventListener("click", () => selectTest(id));
+      cont.appendChild(b);
+      shown++;
+    });
+    if (!shown) cont.appendChild(el("div", { class: "no-match", text: "No tests match your search." }));
+    $("catalogCount").textContent = CATALOG.length + " tests available";
+  }
+
+  function selectTest(id) {
+    selectedId = id;
+    renderCatalog();
+    updateForm();
+    $("justWhy").focus();
+  }
+
+  function updateForm() {
+    const pending = hasPending();
+    const sel = selectedId ? byId[selectedId] : null;
+    const st = $("selectedTest");
+    st.innerHTML = "";
+    if (sel) st.append("Selected: ", el("strong", { text: sel.name }));
+    else st.textContent = "Select a test from the list above.";
+
+    const off = !sel || !state.studentName;
+    let allOk = true;
+    [["justWhy", "wcWhy"], ["justPlan", "wcPlan"]].forEach(([taId, wcId]) => {
+      const ta = $(taId);
+      ta.disabled = off;
+      const n = countWords(ta.value);
+      const wc = $(wcId);
+      wc.textContent = n + " / " + MIN_WORDS + " words";
+      wc.classList.toggle("ok", n >= MIN_WORDS);
+      if (n < MIN_WORDS) allOk = false;
+    });
+    $("btnOrder").disabled = !sel || !allOk || pending;
+    $("lockMsg").style.display = pending ? "block" : "none";
+  }
+
+  /* ---------- Ordering ---------- */
+  function submitOrder() {
+    if (!selectedId || hasPending()) return;
+    const why = $("justWhy").value.trim();
+    const plan = $("justPlan").value.trim();
+    const nWhy = countWords(why), nPlan = countWords(plan);
+    if (nWhy < MIN_WORDS || nPlan < MIN_WORDS) return;
+    if (orderedIds().has(selectedId)) { toast("You have already ordered this test."); return; }
+
+    const now = Date.now();
+    const delay = DELAY_MIN_MS + Math.floor(Math.random() * (DELAY_MAX_MS - DELAY_MIN_MS + 1));
+    const t = byId[selectedId];
+    const order = {
+      seq: state.orders.length + 1,
+      testId: t.id,
+      testName: t.name,
+      category: t.cat,
+      orderedAt: new Date(now).toISOString(),
+      dueAt: now + delay,
+      why: why,
+      whyWords: nWhy,
+      plan: plan,
+      planWords: nPlan,
+      status: "pending",
+      resultedAt: null,
+      results: null
+    };
+    state.orders.push(order);
+    save();
+    selectedId = null;
+    $("justWhy").value = "";
+    $("justPlan").value = "";
+    renderAll();
+    schedule(order);
+  }
+
+  function schedule(order) {
+    const wait = Math.max(0, order.dueAt - Date.now());
+    clearTimeout(timers[order.seq]);
+    timers[order.seq] = setTimeout(() => resolve(order.seq), wait);
+  }
+
+  function resolve(seq) {
+    const order = state.orders.find((o) => o.seq === seq);
+    if (!order || order.status !== "pending") return;
+    let r = RESULTS[order.testId] || null;
+    if (PANELS[order.testId]) {
+      r = PANELS[order.testId].filter((id) => RESULTS[id]).flatMap((id) => RESULTS[id]);
+      if (!r.length) r = null;
+      else order.note = PANEL_NOTE;
+    }
+    order.status = r ? "resulted" : "not_ordered";
+    order.results = r ? JSON.parse(JSON.stringify(r)) : null;
+    order.resultedAt = new Date().toISOString();
+    save();
+    renderAll();
+    toast(order.testName + ": " + (r ? "result available" : "not ordered by " + PHYSICIAN));
+  }
+
+  /* ---------- Results ---------- */
+  function renderResults() {
+    const cont = $("results");
+    cont.innerHTML = "";
+    if (!state.orders.length) {
+      cont.appendChild(el("div", { class: "empty", text: "No tests ordered yet. Choose a test, justify it, and submit your order." }));
+      return;
+    }
+    state.orders.slice().reverse().forEach((o) => {
+      const head = el("div", { class: "order-card-head" }, [
+        el("div", null, [el("span", { class: "n", text: "#" + o.seq }), el("span", { class: "t", text: o.testName })]),
+        el("div", { class: "time", text: "Ordered " + fmtTime(o.orderedAt) + (o.resultedAt ? " · Reported " + fmtTime(o.resultedAt) : "") })
+      ]);
+      const just = el("details", { class: "just" }, [
+        el("summary", { text: "Your justification" }),
+        el("p", null, [
+          el("span", { class: "just-label", text: "Why ordered (" + o.whyWords + " words)" }), o.why,
+          el("span", { class: "just-label", text: "Plan for the result (" + o.planWords + " words)" }), o.plan
+        ])
+      ]);
+      const body = el("div", { class: "order-card-body" }, [just]);
+
+      if (o.status === "pending") {
+        body.appendChild(el("div", { class: "pending" }, [el("div", { class: "spinner", "aria-hidden": "true" }), el("span", { text: "Status: PENDING — processing specimen…" })]));
+      } else if (o.status === "not_ordered") {
+        body.appendChild(el("div", { class: "not-ordered", text: "This test was not ordered by " + PHYSICIAN + ". No result available." }));
+      } else {
+        const tbl = el("table", { class: "res" });
+        tbl.appendChild(el("thead", null, [el("tr", null, [
+          el("th", { text: "Test" }), el("th", { text: "Result" }), el("th", { text: "Flag" }), el("th", { text: "Reference range" })
+        ])]));
+        const tb = el("tbody");
+        o.results.forEach((c) => {
+          tb.appendChild(el("tr", null, [
+            el("td", { text: c.label }),
+            el("td", { class: "val" + (c.narrative ? " narrative" : ""), text: c.value + (c.unit ? " " + c.unit : "") }),
+            el("td", null, [el("span", { class: "flag flag-" + c.flag, text: FLAG_TEXT[c.flag] })]),
+            el("td", { text: c.ref })
+          ]));
+        });
+        tbl.appendChild(tb);
+        body.appendChild(tbl);
+        if (o.note) body.appendChild(el("p", { class: "note", text: o.note }));
+      }
+      cont.appendChild(el("article", { class: "order-card" }, [head, body]));
+    });
+  }
+
+  function renderHeader() {
+    $("studentChip").textContent = state.studentName ? "Student: " + state.studentName : "";
+    $("orderCount").textContent = state.orders.length;
+    $("startedAt").textContent = fmtTime(state.startedAt);
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderCatalog();
+    renderResults();
+    updateForm();
+  }
+
+  /* ---------- Case log export ---------- */
+  function resultText(o) {
+    if (o.status === "pending") return "PENDING";
+    if (o.status === "not_ordered") return "Not ordered by " + PHYSICIAN;
+    return o.results.map((c) => c.label + ": " + c.value + (c.unit ? " " + c.unit : "") + " [" + FLAG_TEXT[c.flag] + "] (Ref: " + c.ref + ")").join("\n");
+  }
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes());
+  }
+  function fileBase() {
+    const nm = (state.studentName || "student").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    return "CaseLog_DanielKim_" + nm + "_" + stamp();
+  }
+  function summaryCounts() {
+    const r = state.orders.filter((o) => o.status === "resulted").length;
+    const n = state.orders.filter((o) => o.status === "not_ordered").length;
+    return { total: state.orders.length, resulted: r, notOrdered: n };
+  }
+
+  function buildText() {
+    const s = summaryCounts();
+    const line = "=".repeat(70);
+    let out = [];
+    out.push(line, "CASE LOG — LAB PORTAL", line,
+      "Student:            " + state.studentName,
+      "Patient:            " + PATIENT,
+      "Ordering physician: " + PHYSICIAN,
+      "Session started:    " + fmtTime(state.startedAt),
+      "Log generated:      " + fmtTime(new Date().toISOString()),
+      "Tests ordered:      " + s.total + " (" + s.resulted + " resulted, " + s.notOrdered + " not ordered by " + PHYSICIAN + ")",
+      line, "");
+    state.orders.forEach((o) => {
+      out.push("#" + o.seq + "  " + o.testName + "  [" + o.category + "]");
+      out.push("Ordered:  " + fmtTime(o.orderedAt) + "   (" + o.orderedAt + ")");
+      out.push("Reported: " + (o.resultedAt ? fmtTime(o.resultedAt) : "—"));
+      out.push("Why ordered (" + o.whyWords + " words):");
+      out.push("  " + o.why.replace(/\n/g, "\n  "));
+      out.push("Plan for the result (" + o.planWords + " words):");
+      out.push("  " + o.plan.replace(/\n/g, "\n  "));
+      out.push("Result:");
+      out.push("  " + resultText(o).replace(/\n/g, "\n  "));
+      if (o.note) out.push("  Note: " + o.note);
+      out.push("-".repeat(70));
+    });
+    if (!state.orders.length) out.push("(No tests ordered.)");
+    return out.join("\n");
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? "" : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function buildCsv() {
+    const rows = [["Student", "Patient", "Order #", "Test", "Section", "Ordered At", "Reported At", "Why Ordered", "Why Word Count", "Plan for Result", "Plan Word Count", "Status", "Component", "Result", "Units", "Flag", "Reference Range"]];
+    state.orders.forEach((o) => {
+      const base = [state.studentName, PATIENT, o.seq, o.testName, o.category, o.orderedAt, o.resultedAt || "", o.why, o.whyWords, o.plan, o.planWords];
+      if (o.status === "resulted") {
+        o.results.forEach((c) => rows.push(base.concat(["Resulted", c.label, c.value, c.unit, FLAG_TEXT[c.flag], c.ref])));
+      } else {
+        rows.push(base.concat([o.status === "pending" ? "Pending" : "Not ordered by " + PHYSICIAN, "", "", "", "", ""]));
+      }
+    });
+    return "﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+  }
+
+  function download(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: filename });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast("Downloaded " + filename);
+  }
+
+  /* ---------- Modals ---------- */
+  function openModal(id) { $(id).classList.add("show"); }
+  function closeModal(id) { $(id).classList.remove("show"); }
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeModal("logModal"); closeModal("resetModal"); }
+  });
+
+  function requireName() {
+    if (!state.studentName) {
+      openModal("nameModal");
+      setTimeout(() => $("nameInput").focus(), 50);
+    }
+  }
+
+  /* ---------- Events ---------- */
+  $("nameInput").addEventListener("input", (e) => { $("btnStart").disabled = e.target.value.trim().length < 2; });
+  $("nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("btnStart").disabled) $("btnStart").click(); });
+  $("btnStart").addEventListener("click", () => {
+    state.studentName = $("nameInput").value.trim().replace(/\s+/g, " ");
+    state.startedAt = new Date().toISOString();
+    save();
+    closeModal("nameModal");
+    renderAll();
+    $("search").focus();
+  });
+
+  $("search").addEventListener("input", renderCatalog);
+  $("justWhy").addEventListener("input", updateForm);
+  $("justPlan").addEventListener("input", updateForm);
+  $("btnOrder").addEventListener("click", submitOrder);
+
+  $("btnCaseLog").addEventListener("click", () => {
+    if (!state.studentName) { requireName(); return; }
+    const s = summaryCounts();
+    $("logSummary").textContent = state.studentName + " — " + s.total + " test(s) ordered: " + s.resulted + " resulted, " + s.notOrdered + " not ordered by " + PHYSICIAN + "." + (hasPending() ? " One result is still pending." : "");
+    openModal("logModal");
+  });
+  $("dlTxt").addEventListener("click", () => download(buildText(), fileBase() + ".txt", "text/plain;charset=utf-8"));
+  $("dlCsv").addEventListener("click", () => download(buildCsv(), fileBase() + ".csv", "text/csv;charset=utf-8"));
+
+  $("btnReset").addEventListener("click", () => openModal("resetModal"));
+  $("btnConfirmReset").addEventListener("click", () => {
+    Object.values(timers).forEach(clearTimeout);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = freshState();
+    selectedId = null;
+    $("justWhy").value = "";
+    $("justPlan").value = "";
+    $("search").value = "";
+    $("nameInput").value = "";
+    $("btnStart").disabled = true;
+    closeModal("resetModal");
+    renderAll();
+    requireName();
+  });
+
+  // Keep multiple open tabs in sync
+  window.addEventListener("storage", (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    state = load() || freshState();
+    renderAll();
+    state.orders.filter((o) => o.status === "pending").forEach(schedule);
+    if (!state.studentName) requireName(); else closeModal("nameModal");
+  });
+
+  /* ---------- Init ---------- */
+  if (!state || !Array.isArray(state.orders)) state = freshState();
+  renderAll();
+  state.orders.filter((o) => o.status === "pending").forEach(schedule); // resume after refresh
+  requireName();
+})();
+</script>
+</body>
+</html>
